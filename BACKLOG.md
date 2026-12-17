@@ -29,6 +29,9 @@ class loader. The bundle of jars of each adapter is `BUILD-F-10` in openflexo-bu
    of its jars; this extension collects them from the installed and enabled extensions (`vscode.extensions.all`) at startup. Installing,
    updating or disabling such an extension (per workspace if wished) enables or disables the adapter: the Extensions view is the choice.
 3. **A setting for a developer**, `fml.technologyAdapters.paths`: folders of bundles built locally, added after those of the extensions.
+   A module present in several bundles (in different versions) is put once on the classpath, in its highest version, with a warning in
+   the output channel: the `bundle.json` of each bundle gives the coordinates of its jars (decision G3, 2026-12-17; `BUILD-F-11` in
+   openflexo-buildplugin aligns the versions at the source).
 4. **The heap of the server** follows the bundles (the advised heap of their `bundle.json`), with a setting to override it.
 5. **Restart on change**: installing, removing or disabling an adapter extension, or changing the setting, restarts the server, as a change
    of `fml.server.path` does.
