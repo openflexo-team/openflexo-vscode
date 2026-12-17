@@ -1,0 +1,84 @@
+{
+  "name": "fml-language",
+  "displayName": "FML (OpenFlexo)",
+  "description": "FML language support for VS Code, backed by the OpenFlexo FML language server",
+  "version": "0.0.1",
+  "publisher": "openflexo",
+  "license": "(EUPL-1.1+ OR GPL-3.0-or-later)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openflexo-team/openflexo-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/openflexo-team/openflexo-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "main": "./extension.js",
+  "dependencies": {
+    "vscode-languageclient": "^12.0.0"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "fml",
+        "aliases": [
+          "FML",
+          "fml"
+        ],
+        "extensions": [
+          ".fml"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "fml",
+        "scopeName": "source.fml",
+        "path": "./syntaxes/fml.tmLanguage.json"
+      }
+    ],
+    "commands": [
+      {
+        "command": "fml.restartServer",
+        "title": "Restart the FML language server",
+        "category": "FML"
+      }
+    ],
+    "configuration": {
+      "title": "FML",
+      "properties": {
+        "fml.server.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Path of the start script of the FML language server: `fml-lsp/build/install/fml-lsp/bin/fml-lsp` of openflexo-core, built by `gradle :openflexo-core:fml-lsp:installDist` from openflexo-dev."
+        },
+        "fml.java.home": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Java (17 or later) that runs the server, given as `JAVA_HOME`. Empty: the `JAVA_HOME` or the `java` of the environment of VS Code."
+        },
+        "fml.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "description": "Traces the messages between VS Code and the FML language server in the output channel 'FML Language Server'."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "package": "vsce package"
+  }
+}
