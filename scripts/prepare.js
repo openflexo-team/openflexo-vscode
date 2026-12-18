@@ -66,15 +66,30 @@ async function download(url, file) {
   fs.writeFileSync(file, Buffer.from(await response.arrayBuffer()));
 }
 
+/**
+ * Unzips with the first tool of the system that can: unzip; the jar of a JDK (the Jenkins agent has a JDK but no unzip, and its GNU tar
+ * does not read zip archives); bsdtar (macOS, Windows); python3. Node has no zip reader of its own.
+ */
 function unzip(zip, dir) {
   fs.mkdirSync(dir, { recursive: true });
-  try {
-    execFileSync('unzip', ['-q', '-o', zip, '-d', dir], { stdio: 'pipe' });
-  } catch (e) {
-    if (e.code !== 'ENOENT') throw e;
-    // No unzip (Windows, some macOS setups): bsdtar reads zip archives
-    execFileSync('tar', ['-xf', zip, '-C', dir], { stdio: 'pipe' });
+  const javaHome = process.env.JAVA_HOME;
+  const jar = javaHome ? path.join(javaHome, 'bin', process.platform === 'win32' ? 'jar.exe' : 'jar') : 'jar';
+  const tools = [
+    ['unzip', ['-q', '-o', zip, '-d', dir], {}],
+    [jar, ['xf', path.resolve(zip)], { cwd: dir }],
+    ['tar', ['-xf', zip, '-C', dir], {}],
+    ['python3', ['-m', 'zipfile', '-e', zip, dir], {}]
+  ];
+  const failures = [];
+  for (const [command, args, options] of tools) {
+    try {
+      execFileSync(command, args, { stdio: 'pipe', ...options });
+      return;
+    } catch (e) {
+      failures.push(`${command}: ${e.code === 'ENOENT' ? 'not found' : (e.stderr || e.message).toString().split('\n')[0]}`);
+    }
   }
+  throw new Error(`Cannot unzip ${zip}: ${failures.join('; ')}`);
 }
 
 function sha256(file) {
