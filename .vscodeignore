@@ -1,3 +1,9 @@
 .gitignore
+.project
 *.vsix
 test-workspace/**
+test/**
+scripts/**
+adapters/**
+BACKLOG.md
+.vscode-test/**

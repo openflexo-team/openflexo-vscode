@@ -1,0 +1,35 @@
+{
+  "name": "fml-docx",
+  "displayName": "FML DocX (OpenFlexo)",
+  "description": "The DocX technology adapter for the OpenFlexo FML language server: FML units that use Word documents (DocXModelSlot) are analysed",
+  "version": "3.0.0",
+  "publisher": "openflexo",
+  "license": "(EUPL-1.1+ OR GPL-3.0-or-later)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openflexo-team/openflexo-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/openflexo-team/openflexo-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "openflexo.fml-language"
+  ],
+  "contributes": {
+    "fmlTechnologyAdapters": [
+      {
+        "id": "docx-ta",
+        "bundle": "./bundle"
+      }
+    ]
+  }
+}

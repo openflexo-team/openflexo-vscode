@@ -11,7 +11,7 @@ Status legend: `TODO` · `IN PROGRESS` · `BLOCKED` · `NOT REPRODUCED` · `DONE
 
 ## Technology adapters
 
-### VSCODE-F-1 — Choose the technology adapters the FML language server supports  ·  `TODO`
+### VSCODE-F-1 — Choose the technology adapters the FML language server supports  ·  `IN PROGRESS`
 
 **GitHub:** [openflexo-team/openflexo-vscode#1](https://github.com/openflexo-team/openflexo-vscode/issues/1)
 
@@ -41,12 +41,44 @@ would need a central catalogue and bundles embedded or downloaded by this extens
 (`adapters/<adapter>/`: a minimal `package.json`, a README), their bundle fetched from Artifactory by the CI (`VSCODE-F-3`); no JavaScript in
 the repositories of the adapters.
 
+**Decided with the user (2026-12-18, phase 3).**
+- **H1** – The extension passes the classpath through a Java argument file (`java @<file>`, Java 9+) written in its storage: the explicit
+  jar list, needed to remove duplicates, can exceed the 32,767 characters of a Windows command line.
+- **H3** – The adapter extensions are `openflexo.fml-json`, `openflexo.fml-csv`, `openflexo.fml-docx`, `openflexo.fml-owl`, shown as
+  "FML JSON (OpenFlexo)"...; they have no code, only their bundle and the contribution.
+- **H4** – A setting `fml.server.vmArgs` (a list) is added after the JVM options of the manifest; the heap is set there (`-Xmx2g`).
+- **H5** – The FML extension and the adapter extensions declare `extensionKind: ["workspace"]`: in a remote window (WSL, SSH, container)
+  they run where the files are, Java included.
+- **H6** – Version `3.0.0` for all of them; the automatic `3.0.N` comes with the CI (`VSCODE-F-3`, `VSCODE-F-4`).
+
 **Acceptance criteria.** With the JSON, CSV, DocX and OWL adapters chosen, the units of `mom-challenge` show no diagnostic caused by a
 missing adapter; with none chosen, the extension behaves as today.
 
+**Progress (2026-12-18) — implemented and checked locally, not published.** The extension reads `contributes.fmlTechnologyAdapters` of
+the enabled extensions (`vscode.extensions.all`) and the folders of `fml.technologyAdapters.paths`, builds the classpath in `lib/classpath.js`
+(server first, a module of the server left out of a bundle, a module of several bundles kept once in its highest version with a
+warning, heap raised to the largest advice) and restarts the server when `vscode.extensions.onDidChange` changes the adapters. The four
+adapter extensions are `adapters/json`, `csv`, `docx`, `owl` (no code, `extensionDependencies` on the FML extension). Unit tests:
+`npm test` (9, `node --test`). Checked in an isolated VS Code 1.151 with the five `.vsix` built from local builds: the six units of a copy
+of `mom-challenge` have no error (the server lists CSV, DOCX, JSON, OWL with their version); uninstalling `openflexo.fml-owl` while the
+window runs restarts the server (130 jars, then 112) and brings back the OWL errors (39 in `PartsCatalogue`, 1 in `SatAlpha`).
+Found on the way: `vscode-languageclient` 12 needs a log output channel (`createOutputChannel(name, { log: true })`), otherwise every line
+of the standard error of the server fails with `outputChannel.error is not a function` and is lost; VS Code only opens the document of
+the visible tab, so a unit is analysed when it is shown. Left: the publication (`VSCODE-F-3`, `VSCODE-F-4`).
+
+**After the review (2026-12-18).** Decided with the user: a bundle of `fml.technologyAdapters.paths` replaces the bundle of an adapter
+extension for the same adapter (a developer's build replaces the published one, said in the output channel); a bundle built for another
+OpenFlexo version than the server gives a warning and is loaded. Fixed: start, stop and restart run one after the other (two settings
+changes in a row left two servers running, one never stopped; a restart during a start, or after a failed start, threw and started
+nothing: proven with a harness driving `extension.js` with mocks of VS Code and of the language client); `fml.server.path` follows the same
+rule for duplicates (highest version, modules of the local server left out when its `fml-lsp.json` is there); one argument file per
+window; `1.0.0.Final` equals `1.0.0`, qualifiers compared without case. Checked again in the isolated VS Code: the local JSON bundle
+replaces the extension's, the units have no error. Not checked: Windows (a non-ASCII user folder may break the argument file, which Java 17
+reads in the encoding of the system), remote windows, disabling an adapter for one workspace (only uninstalling was tried).
+
 ## Server
 
-### VSCODE-F-2 — The FML language server is embedded in the extension; the extension finds a Java to run it  ·  `TODO`
+### VSCODE-F-2 — The FML language server is embedded in the extension; the extension finds a Java to run it  ·  `IN PROGRESS`
 
 **GitHub:** [openflexo-team/openflexo-vscode#2](https://github.com/openflexo-team/openflexo-vscode/issues/2)
 
@@ -62,8 +94,29 @@ usable only by a developer of OpenFlexo.
   with an embedded `jlink` runtime may be reconsidered at the 3.0 release.
 - `fml.server.path` stays, for a developer: a server built locally replaces the embedded one.
 
+**Decided with the user (2026-12-18, phase 3).**
+- **H2** – A script `scripts/prepare.js` (Node, no dependency) fills `server/fml-lsp/` and the `bundle/` of the adapter extensions before
+  packaging, from Artifactory (the `dist` and `lsp-bundle` zips of a version) or from a local build (`--from-local <GIT-3.0>`); it unzips
+  with the tool of the system (`unzip`, or `tar`) and checks the SHA-256 of every jar against the manifests.
+- The extension reads `fml-lsp.json` (main class, JVM options, jars) and starts `java` itself; Java is found from `fml.java.home`, then
+  `JAVA_HOME`, then the `PATH`, and its version is read (`java.specification.version`) before starting.
+- **H7** – Developed and checked in an isolated VS Code profile; the user's own VS Code is left alone.
+
 **Acceptance criteria.** On a machine with a Java 17, installing the `.vsix` and opening a folder of FML units shows the diagnostics, with
 no setting; without a suitable Java, the message names the setting; with `fml.server.path` set, the local server is used.
+
+**Progress (2026-12-18) — implemented and checked locally, not published.** `scripts/prepare.js` fills `server/fml-lsp/` and the bundles,
+from Artifactory or `--from-local`, and checks every jar; `fml-language-3.0.0.vsix` is 39.5 MB (77 jars of the server). The extension reads
+`fml-lsp.json`, finds Java in `lib/java.js` and starts `java @<file>`, the argument file in its global storage. Checked in an isolated
+VS Code 1.151: with no setting, the embedded server starts with the Java 17 of the `PATH` and analyses the units; with `fml.java.home`
+naming a missing Java, the message says so and names the setting, and no server starts; with `fml.server.path`, the local start script
+is used and receives the adapters through `FML_LSP_CLASSPATH`. The acceptance criteria are met locally. Left: the `.vsix` built by the CI
+from Artifactory (`VSCODE-F-3`). `prepare.js` was then run from Artifactory too: the five zips of `3.0-SNAPSHOT` downloaded and all their
+jars checked (2026-12-18).
+
+**After the review (2026-12-18).** Decided with the user: `JAVA_HOME` and the `PATH` are only candidates: one that is missing or older
+than 17 is skipped and said so in the output channel, the next is tried; only `fml.java.home`, the user's explicit choice, blocks when it is
+wrong. The "Install Java" button is shown for a problem of Java only.
 
 ## Build and delivery
 

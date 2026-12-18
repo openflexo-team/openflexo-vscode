@@ -74,3 +74,7 @@ node_modules/
 *.vsix
 # VS Code downloaded by the extension tests
 .vscode-test/
+# Embedded by the packaging, filled by scripts/prepare.js: the server distribution, the bundles of the adapters and their licence copy
+server/
+adapters/*/bundle/
+adapters/*/LICENSE
