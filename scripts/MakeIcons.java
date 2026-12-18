@@ -3,7 +3,8 @@
 //
 //   java scripts/MakeIcons.java <GIT-3.0 directory>
 //
-// It reads the images from the sibling repositories (website for the Openflexo logo, the -ui module of each adapter for its icon) and
+// It reads the images from the sibling repositories (website for the Openflexo logo, the -ui module of each adapter for its icon; CSV,
+// whose only icon is 32 x 32, gets a badge with its name drawn instead) and
 // writes icon.png at the root of this repository and in adapters/<name>/. The generated images are committed: run it again when a
 // source image changes.
 
@@ -42,14 +43,44 @@ public class MakeIcons {
 		// adapter extension -> icon of its technology, the largest one available
 		Map<String, String> technologies = new LinkedHashMap<>();
 		technologies.put("json", "openflexo-json/json-ta-ui/src/main/resources/Icons/json-ta-128x128.png");
-		technologies.put("csv", "openflexo-csv/csv-ta-ui/src/main/resources/Icons/CSVBig.png");
+		// The only CSV icon is 32 x 32, blurred once enlarged: its name, drawn
+		technologies.put("csv", "text:CSV");
 		technologies.put("docx", "openflexo-docx/docx-ta-ui/src/main/resources/Icons/WordIcon_128x128.png");
 		technologies.put("owl", "website/static/img/components/ta/owl_ta/OWL128x128.png");
 		for (Map.Entry<String, String> technology : technologies.entrySet()) {
 			BufferedImage icon = base(logo);
-			badge(icon, read(new File(workspace, technology.getValue())));
+			String source = technology.getValue();
+			badge(icon, source.startsWith("text:") ? label(source.substring("text:".length())) : read(new File(workspace, source)));
 			write(icon, new File(repository, "adapters/" + technology.getKey() + "/icon.png"));
 		}
+	}
+
+	/**
+	 * A label as the icon of a technology: its name in white bold letters on a green rounded rectangle, at the size of a badge icon
+	 */
+	static BufferedImage label(String text) {
+		BufferedImage image = new BufferedImage(BADGE_ICON, BADGE_ICON, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = graphics(image);
+		g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+		int height = 46;
+		int top = (BADGE_ICON - height) / 2;
+		g.setColor(new Color(0x1E, 0x7E, 0x45));
+		g.fill(new java.awt.geom.RoundRectangle2D.Double(0, top, BADGE_ICON, height, 14, 14));
+		// The largest bold sans-serif font whose text fits the rectangle with a margin
+		java.awt.Font font = new java.awt.Font(java.awt.Font.SANS_SERIF, java.awt.Font.BOLD, 40);
+		java.awt.FontMetrics metrics = g.getFontMetrics(font);
+		while (metrics.stringWidth(text) > BADGE_ICON - 14 || metrics.getAscent() > height - 8) {
+			font = font.deriveFont(font.getSize2D() - 1f);
+			metrics = g.getFontMetrics(font);
+		}
+		g.setFont(font);
+		g.setColor(Color.WHITE);
+		int x = (BADGE_ICON - metrics.stringWidth(text)) / 2;
+		// Capital letters: centred on their ascent, without the descent
+		int y = top + (height + metrics.getAscent() - metrics.getDescent()) / 2;
+		g.drawString(text, x, y);
+		g.dispose();
+		return image;
 	}
 
 	static BufferedImage read(File file) throws IOException {
