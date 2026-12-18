@@ -2,6 +2,7 @@
   "name": "fml-csv",
   "displayName": "FML CSV (OpenFlexo)",
   "description": "The CSV technology adapter for the OpenFlexo FML language server: FML units that use CSV files (CSVModelSlot) are analysed",
+  "icon": "icon.png",
   "version": "3.0.0",
   "publisher": "openflexo",
   "license": "(EUPL-1.1+ OR GPL-3.0-or-later)",

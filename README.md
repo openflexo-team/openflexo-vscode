@@ -82,6 +82,9 @@ To try it without touching your own VS Code, install the `.vsix` files in an iso
     code --user-data-dir /tmp/fml-vsc/user --extensions-dir /tmp/fml-vsc/ext --install-extension fml-language-3.0.0.vsix
     code --user-data-dir /tmp/fml-vsc/user --extensions-dir /tmp/fml-vsc/ext --log openflexo.fml-language:trace <folder>
 
+The icons (`icon.png`, `adapters/<name>/icon.png`, 256 x 256) are built from the Openflexo logo of `website` and the icon of each
+technology in its `-ui` module, by `java scripts/MakeIcons.java <GIT-3.0>` (a JDK 17, standard library only); the images are committed.
+
 The colouring grammar `syntaxes/fml.tmLanguage.json` was generated from the keywords of `FMLKeywords` (flexo-foundation) and the tokens
 of `fml.sablecc`: regenerate it when they change.
 

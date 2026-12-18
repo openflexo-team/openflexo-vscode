@@ -2,6 +2,7 @@
   "name": "fml-docx",
   "displayName": "FML DocX (OpenFlexo)",
   "description": "The DocX technology adapter for the OpenFlexo FML language server: FML units that use Word documents (DocXModelSlot) are analysed",
+  "icon": "icon.png",
   "version": "3.0.0",
   "publisher": "openflexo",
   "license": "(EUPL-1.1+ OR GPL-3.0-or-later)",

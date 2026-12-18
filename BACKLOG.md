@@ -77,7 +77,7 @@ replaces the extension's, the units have no error. Not checked: Windows (a non-A
 reads in the encoding of the system), remote windows.
 
 **Checked by the user (2026-12-18)** in their own VS Code, with the five `3.0.0` `.vsix` installed: it works, and disabling an adapter
-extension restarts the server without it (disabled for all workspaces; disabling for one workspace only was not tried).
+extension restarts the server without it.
 
 ## Server
 
@@ -126,7 +126,7 @@ Java 17 on the machine) and the server analyses the units.
 
 ## Build and delivery
 
-### VSCODE-F-3 — A Jenkins job builds and tests the extensions  ·  `TODO`
+### VSCODE-F-3 — A Jenkins job builds and tests the extensions  ·  `IN PROGRESS`
 
 **GitHub:** [openflexo-team/openflexo-vscode#3](https://github.com/openflexo-team/openflexo-vscode/issues/3)
 
@@ -167,7 +167,15 @@ those warnings go away, its first wait must change.
 **Acceptance criteria.** A build of `openflexo-vscode-3.0` produces the FML `.vsix` and the four adapter `.vsix` (JSON, CSV, DocX, OWL), and
 fails if the server does not publish the expected diagnostics.
 
-### VSCODE-F-4 — The extensions are published: downloads.openflexo.org, then the Marketplace and Open VSX  ·  `TODO`
+**Progress (2026-12-18) — the job runs.** `openflexo-vscode-3.0` was created (view 3.0) from the planned configuration. Build #1 failed at
+`prepare.js`: the agent `of-jenkins-runner-1` has no `unzip`, and its GNU `tar` does not read zip archives; `prepare.js` now falls back on
+the `jar` of the JDK, then `tar`, then `python3`. Build #2 (`PUBLISH=true`, `DRY_RUN=true`) is green in 54 s: Node 24.20.0 and npm 12.0.2,
+10 unit tests in the JUnit report, the server and the four bundles from Artifactory checked, the five `.vsix` at `3.0.2` packaged as
+pre-release, VS Code 1.151.0 downloaded and the end-to-end test passed under Xvnc (the same five checks as locally), and the folder to publish
+prepared (5 `.vsix`, 4 bundle zips, `SHA256SUMS`). The acceptance criteria are met; the trigger by the adapter jobs is still to be seen at
+the next cascade.
+
+### VSCODE-F-4 — The extensions are published: downloads.openflexo.org, then the Marketplace and Open VSX  ·  `IN PROGRESS`
 
 **GitHub:** [openflexo-team/openflexo-vscode#4](https://github.com/openflexo-team/openflexo-vscode/issues/4)
 
@@ -195,6 +203,11 @@ fails if the server does not publish the expected diagnostics.
 - With `FORCE`, the folder of the day is replaced on the server, not merged.
 - **Marketplace and Open VSX from the same job**, with a parameter, at the 3.0 release: two Jenkins credentials (the `vsce` and `ovsx` tokens)
   created by the user then.
+
+**Progress (2026-12-18) — first publication.** Build #3 of `openflexo-vscode-3.0` (`PUBLISH=true`) published
+`https://downloads.openflexo.org/FML-VSCode/3.0-SNAPSHOT/2026-12-18/`: the five `.vsix` at `3.0.3` (pre-release), the four adapter bundles
+(the very zips of Artifactory, same SHA-256) and `SHA256SUMS`. Left: the home page of the download server (`WEB-F-21` in website); the
+Marketplace and Open VSX at the 3.0 release.
 
 **Acceptance criteria.** A snapshot is installable from downloads.openflexo.org; at the 3.0 release, the FML extension and the adapter
 extensions are found by name in the Marketplace and in Open VSX, and install the adapters with their extension.

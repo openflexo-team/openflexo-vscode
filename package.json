@@ -2,6 +2,7 @@
   "name": "fml-language",
   "displayName": "FML (OpenFlexo)",
   "description": "FML language support for VS Code, backed by the OpenFlexo FML language server",
+  "icon": "icon.png",
   "version": "3.0.0",
   "publisher": "openflexo",
   "license": "(EUPL-1.1+ OR GPL-3.0-or-later)",
