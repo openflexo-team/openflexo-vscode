@@ -7,3 +7,4 @@ scripts/**
 adapters/**
 BACKLOG.md
 .vscode-test/**
+build/**

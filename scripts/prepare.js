@@ -3,6 +3,7 @@
 //   server/fml-lsp/                 the distribution of the FML language server (fml-lsp.json, bin/, lib/), CORE-F-38
 //   adapters/<name>/bundle/         the bundle of each technology adapter (bundle.json, lib/), BUILD-F-10
 //   adapters/<name>/LICENSE         a copy of the licence of the repository
+//   build/lsp-bundles/              the bundle zips themselves, as published (scripts/ci.sh copies them to the download server)
 //
 //   node scripts/prepare.js [--version 3.0-SNAPSHOT]          from Artifactory (maven.openflexo.org, anonymous read)
 //   node scripts/prepare.js --from-local <GIT-3.0 directory>   from local builds: installDist of fml-lsp, lspBundle of each adapter
@@ -143,6 +144,9 @@ async function prepareAdapter(name, options, work) {
   fs.rmSync(target, { recursive: true, force: true });
   unzip(zip, target);
   const manifest = check(target, 'bundle.json');
+  const kept = path.join(ROOT, 'build', 'lsp-bundles');
+  fs.mkdirSync(kept, { recursive: true });
+  fs.copyFileSync(zip, path.join(kept, `${manifest.name}-${manifest.version}-lsp-bundle.zip`));
   fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(ROOT, 'adapters', name, 'LICENSE'));
   console.log(`adapters/${name}/bundle: ${manifest.name} ${manifest.version}, ${manifest.jars.length} jars checked`);
 }
@@ -150,6 +154,8 @@ async function prepareAdapter(name, options, work) {
 async function main() {
   const options = parseArguments(process.argv.slice(2));
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'fml-prepare-'));
+  // Only the bundles of this run: the publication copies the whole folder
+  fs.rmSync(path.join(ROOT, 'build', 'lsp-bundles'), { recursive: true, force: true });
   try {
     await prepareServer(options, work);
     for (const name of Object.keys(ADAPTERS)) {

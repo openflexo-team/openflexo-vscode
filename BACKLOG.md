@@ -74,7 +74,10 @@ nothing: proven with a harness driving `extension.js` with mocks of VS Code and 
 rule for duplicates (highest version, modules of the local server left out when its `fml-lsp.json` is there); one argument file per
 window; `1.0.0.Final` equals `1.0.0`, qualifiers compared without case. Checked again in the isolated VS Code: the local JSON bundle
 replaces the extension's, the units have no error. Not checked: Windows (a non-ASCII user folder may break the argument file, which Java 17
-reads in the encoding of the system), remote windows, disabling an adapter for one workspace (only uninstalling was tried).
+reads in the encoding of the system), remote windows.
+
+**Checked by the user (2026-12-18)** in their own VS Code, with the five `3.0.0` `.vsix` installed: it works, and disabling an adapter
+extension restarts the server without it (disabled for all workspaces; disabling for one workspace only was not tried).
 
 ## Server
 
@@ -118,16 +121,19 @@ jars checked (2026-12-18).
 than 17 is skipped and said so in the output channel, the next is tried; only `fml.java.home`, the user's explicit choice, blocks when it is
 wrong. The "Install Java" button is shown for a problem of Java only.
 
+**Checked by the user (2026-12-18)** in their own VS Code: the five `3.0.0` `.vsix` are self-contained (no local build, no setting, only a
+Java 17 on the machine) and the server analyses the units.
+
 ## Build and delivery
 
-### VSCODE-F-3 — A GitHub Actions workflow builds and tests the extensions  ·  `TODO`
+### VSCODE-F-3 — A Jenkins job builds and tests the extensions  ·  `TODO`
 
 **GitHub:** [openflexo-team/openflexo-vscode#3](https://github.com/openflexo-team/openflexo-vscode/issues/3)
 
 **Problem (2026-12-17).** The `.vsix` is built by hand on one machine; nothing tests the extension.
 
-**Decided with the user (2026-12-17, see `CORE-F-37` in openflexo-core).** A workflow `.github/workflows/build.yml` in this repository, on
-push and by hand:
+**Decided with the user (2026-12-17, see `CORE-F-37` in openflexo-core), replaced on 2026-12-18 (below).** A workflow
+`.github/workflows/build.yml` in this repository, on push and by hand:
 - fetches from maven.openflexo.org (anonymous read) the `dist` zip of `fml-lsp` (`CORE-F-38`) and the `lsp-bundle` zips of the adapters
   (`BUILD-F-10`), of the OpenFlexo version the build targets;
 - `npm ci`, then a start test under `xvfb` (`@vscode/test-electron`) with the real server: a unit with an error gets its diagnostic;
@@ -136,8 +142,30 @@ push and by hand:
 The server and the bundles stay built by the existing Gradle/Jenkins chain; Jenkins pushes no longer trigger builds (`JENKINS-D-2`), so a
 snapshot may be older than the source: the manifests carry the versions, and the workflow prints them.
 
-**Acceptance criteria.** A run on branch `3.0` produces the FML `.vsix` and the four adapter `.vsix` (JSON, CSV, DocX, OWL), and its test
-fails if the server does not publish the expected diagnostic.
+**Decided with the user (2026-12-18): Jenkins, downstream of the adapters, instead of GitHub Actions.** Jenkins knows when the core and the
+adapters have just been published, so it rebuilds the `.vsix` right after each new snapshot; it publishes to downloads.openflexo.org
+directly; one CI to watch. Node is on `of-jenkins-runner-1` (the job `website` runs npm there), and the UI tests of the adapters already run
+under Xvnc. Given up: the tests on Windows and macOS, which only GitHub runners offered (to come back to if Windows users have problems).
+- **A freestyle job `openflexo-vscode-3.0`** (view 3.0, `of-jenkins-runner-1`, Xvnc), triggered by `openflexo-json-3.0`, `-csv-`,
+  `-docx-` and `-owl-3.0`, and by hand. Its one build step runs `scripts/ci.sh` of the repository: `node --version`, `npm ci`, `npm test`,
+  `prepare.js` from Artifactory (the versions of the manifests printed), version `3.0.<BUILD_NUMBER>` set in the five `package.json`,
+  `vsce` (pinned as a devDependency) and `package-adapters.js`, then the end-to-end test.
+- **The end-to-end test** (`@vscode/test-electron` and `node:assert`, no mocha) installs the five `.vsix` in a VS Code of test, cached in the
+  workspace of the job, and reads the diagnostics through `vscode.languages.getDiagnostics`: a correct unit has no error, a unit with a
+  mistake has its error at its line, a unit that uses JSON has no error with FML JSON, and gets them back once FML JSON is uninstalled. Three
+  small units in `test/fixtures/`, which need the JSON adapter only.
+- **Nothing archived on the controller** (its 10 GB disk, `JENKINS-D-3`): the `.vsix` stay in the workspace of the agent until the next
+  build, and on downloads.openflexo.org when published (`VSCODE-F-4`).
+
+**After the review (2026-12-18).** Decided with the user: the VS Code of test is pinned (1.151.0, raised on purpose; `VSCODE_VERSION`
+overrides it); the job waits while one of its upstream jobs builds (one build per cascade, all bundles fresh) and has no push trigger.
+Also: the end-to-end test has 15 minutes at most (`timeout`, so that a VS Code that hangs does not block the job), the earlier versions of
+VS Code are removed from the cache of the workspace, and the logs of a failed run go to `build/e2e-logs/` of the workspace. A failing unit
+test makes the build fail (FAILURE), not UNSTABLE. The end-to-end test knows that `Ok.fml` was analysed from its warnings (`CORE-D-108`): if
+those warnings go away, its first wait must change.
+
+**Acceptance criteria.** A build of `openflexo-vscode-3.0` produces the FML `.vsix` and the four adapter `.vsix` (JSON, CSV, DocX, OWL), and
+fails if the server does not publish the expected diagnostics.
 
 ### VSCODE-F-4 — The extensions are published: downloads.openflexo.org, then the Marketplace and Open VSX  ·  `TODO`
 
@@ -154,6 +182,19 @@ fails if the server does not publish the expected diagnostic.
   created by the user.
 - **Versions `3.0.N`**, `N` increasing at each publication, published as pre-release until OpenFlexo 3.0 is released (VS Code accepts no
   `-SNAPSHOT`); the OpenFlexo version of the embedded server is in its manifest. The adapter extensions follow the same numbering.
+
+**Revised with the user (2026-12-18), with the move of `VSCODE-F-3` to Jenkins.**
+- **The job `openflexo-vscode-3.0` publishes, on demand**: a parameter `PUBLISH`, false by default (the builds triggered by the adapters do
+  not publish), copies by `scp` the five `.vsix`, the four `lsp-bundle` zips and a `SHA256SUMS` to `~/downloads/FML-VSCode/<version>/<date>/`
+  of downloads.openflexo.org, as the installers are (no separate PUBLISH job).
+- **Versions `3.0.<BUILD_NUMBER>`** of the job, of every build. Never recreate the job: its numbers would start again from 1 and VS Code
+  would not offer the update; if it must be recreated, set its next build number above the last published one (decided with the user,
+  2026-12-18).
+- **Pre-release** (`vsce package --pre-release`) while the embedded server is a snapshot of OpenFlexo, from now on (decided with the user,
+  2026-12-18).
+- With `FORCE`, the folder of the day is replaced on the server, not merged.
+- **Marketplace and Open VSX from the same job**, with a parameter, at the 3.0 release: two Jenkins credentials (the `vsce` and `ovsx` tokens)
+  created by the user then.
 
 **Acceptance criteria.** A snapshot is installable from downloads.openflexo.org; at the 3.0 release, the FML extension and the adapter
 extensions are found by name in the Marketplace and in Open VSX, and install the adapters with their extension.

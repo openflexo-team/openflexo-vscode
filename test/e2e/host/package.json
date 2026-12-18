@@ -1,0 +1,11 @@
+{
+  "name": "fml-e2e-host",
+  "displayName": "FML end-to-end test host",
+  "description": "Empty extension that @vscode/test-electron loads to run the end-to-end test of the installed FML extensions",
+  "version": "0.0.1",
+  "publisher": "openflexo",
+  "private": true,
+  "engines": {
+    "vscode": "^1.91.0"
+  }
+}

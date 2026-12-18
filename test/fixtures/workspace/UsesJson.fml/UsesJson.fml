@@ -1,0 +1,23 @@
+use org.openflexo.ta.json.JSONModelSlot as JSON;
+
+import org.openflexo.ta.json.model.JSONDocument;
+import org.openflexo.ta.json.model.JSONNode;
+
+/**
+ * A unit that uses the JSON technology adapter: no error when the adapter is on the classpath of the server (FML JSON installed),
+ * errors about JSONModelSlot when it is not.
+ */
+@URI("http://openflexo.org/vscode/test/UsesJson.fml")
+@Version("0.1")
+model UsesJson {
+
+	JSONDocument document with JSONModelSlot();
+
+	create(required JSONDocument source) {
+		connect document using source.resource;
+	}
+
+	public JSONNode root() {
+		return document.rootNode;
+	}
+}

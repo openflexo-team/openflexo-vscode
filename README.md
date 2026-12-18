@@ -59,6 +59,24 @@ Plain JavaScript, no build step, no runtime dependency besides `vscode-languagec
 adapter, `BUILD-F-10`), and checks the SHA-256 of every jar against the manifests. The local builds are made from `openflexo-dev`:
 `gradle :openflexo-core:fml-lsp:installDist` and `gradle :openflexo-json:json-ta:lspBundle` (and so on for each adapter).
 
+The end-to-end test installs the five `.vsix` in a VS Code of test and checks the diagnostics of `test/fixtures/workspace` (a correct unit,
+a unit with a mistake, a unit that uses JSON, with and without FML JSON):
+
+    npm run test:e2e                                                   # downloads a VS Code of test into .vscode-test/
+    VSCODE_EXECUTABLE="/Applications/Visual Studio Code.app/Contents/MacOS/Code" npm run test:e2e    # or uses an installed one
+
+## Continuous integration
+
+The Jenkins job `openflexo-vscode-3.0` (view 3.0) runs `scripts/ci.sh` after each build of the JSON, CSV, DocX or OWL adapter: unit tests,
+server and bundles from Artifactory, version `3.0.<build number>`, packaging, end-to-end test under Xvnc. With its parameter `PUBLISH`, it
+copies the five `.vsix`, the four adapter bundles and a `SHA256SUMS` to `downloads.openflexo.org/FML-VSCode/<OpenFlexo version>/<date>/`
+(`FORCE` replaces a folder of the same day, `DRY_RUN` prepares it in `build/publish/` and sends nothing). The extensions are packaged as
+pre-release while the embedded server is a snapshot. Nothing is archived on the Jenkins controller: the `.vsix` of the last build are in the
+workspace of the job. `scripts/ci.sh` runs locally too.
+
+The version `3.0.<build number>` comes from the job: never recreate it, or set its next build number above the last published one,
+otherwise VS Code would not offer the update. The VS Code of the end-to-end test is pinned in `test/e2e/run.js`.
+
 To try it without touching your own VS Code, install the `.vsix` files in an isolated profile:
 
     code --user-data-dir /tmp/fml-vsc/user --extensions-dir /tmp/fml-vsc/ext --install-extension fml-language-3.0.0.vsix

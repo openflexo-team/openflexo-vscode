@@ -1,0 +1,9 @@
+/**
+ * A unit with one mistake: the type of `name` (line 8) is misspelt, which the server reports as an unresolved type.
+ */
+@URI("http://openflexo.org/vscode/test/Broken.fml")
+@Version("0.1")
+model Broken {
+	int count;
+	Strin name;
+}

@@ -98,11 +98,16 @@
   },
   "scripts": {
     "prepare-server": "node scripts/prepare.js",
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "package": "vsce package",
-    "package-adapters": "node scripts/package-adapters.js"
+    "package-adapters": "node scripts/package-adapters.js",
+    "test:e2e": "node test/e2e/run.js"
   },
   "extensionKind": [
     "workspace"
-  ]
+  ],
+  "devDependencies": {
+    "@vscode/test-electron": "4.0.0",
+    "@vscode/vsce": "4.1.1"
+  }
 }
