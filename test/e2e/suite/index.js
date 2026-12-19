@@ -37,6 +37,26 @@ async function open(...segments) {
   return document.uri;
 }
 
+/**
+ * Waits until a correct unit has been analysed, and returns its diagnostics. A correct unit may publish no diagnostic at all, which
+ * cannot be told from a unit not analysed yet (CORE-D-108): a mistake is typed at the end of the buffer, its error awaited, then removed,
+ * and the diagnostics of the analysis of the restored text awaited. Nothing is saved.
+ */
+async function waitAnalysedWithoutError(uri, what) {
+  const document = vscode.workspace.textDocuments.find((d) => d.uri.toString() === uri.toString());
+  const end = document.positionAt(document.getText().length);
+  const mistake = '\nthis is not FML\n';
+  const insert = new vscode.WorkspaceEdit();
+  insert.insert(uri, end, mistake);
+  assert.ok(await vscode.workspace.applyEdit(insert), `${what}: the mistake could not be typed`);
+  await waitForDiagnostics(uri, (d) => errors(d).length > 0, `the error of the mistake typed in ${what}`);
+  const remove = new vscode.WorkspaceEdit();
+  remove.delete(uri, new vscode.Range(end, document.positionAt(document.getText().length)));
+  assert.ok(await vscode.workspace.applyEdit(remove), `${what}: the mistake could not be removed`);
+  assert.ok(!document.getText().includes('this is not FML'), `${what}: the mistake is still in the buffer`);
+  return waitForDiagnostics(uri, (d) => errors(d).length === 0, `the diagnostics of ${what} once the mistake is removed`);
+}
+
 function log(message) {
   console.log(`[e2e] ${message}`);
 }
@@ -46,11 +66,11 @@ exports.run = async function () {
     assert.ok(vscode.extensions.getExtension(id), `${id} is not installed`);
   }
 
-  // A correct unit: its validation warnings ("has no behaviours", CORE-D-108) show that it was analysed; no error
+  // A correct unit: no diagnostic at all once analysed
   const ok = await open('Ok.fml', 'Ok.fml');
-  const okDiagnostics = await waitForDiagnostics(ok, (d) => d.length > 0, 'the diagnostics of Ok.fml');
-  assert.deepStrictEqual(errors(okDiagnostics).map((d) => d.message), [], 'Ok.fml has errors');
-  log(`Ok.fml: ${okDiagnostics.length} warnings, no error`);
+  const okDiagnostics = await waitAnalysedWithoutError(ok, 'Ok.fml');
+  assert.deepStrictEqual(okDiagnostics.map((d) => d.message), [], 'Ok.fml has diagnostics');
+  log('Ok.fml: no diagnostic');
 
   // A unit with one mistake: its error at its line (line 8, index 7)
   const broken = await open('Broken.fml', 'Broken.fml');
@@ -62,7 +82,7 @@ exports.run = async function () {
 
   // A unit that uses JSON: no error with FML JSON installed
   const usesJson = await open('UsesJson.fml', 'UsesJson.fml');
-  const jsonDiagnostics = await waitForDiagnostics(usesJson, (d) => d.length > 0, 'the diagnostics of UsesJson.fml');
+  const jsonDiagnostics = await waitAnalysedWithoutError(usesJson, 'UsesJson.fml');
   assert.deepStrictEqual(errors(jsonDiagnostics).map((d) => d.message), [], 'UsesJson.fml has errors with FML JSON installed');
   log('UsesJson.fml: no error with FML JSON');
 

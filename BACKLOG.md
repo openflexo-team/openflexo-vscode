@@ -11,7 +11,7 @@ Status legend: `TODO` · `IN PROGRESS` · `BLOCKED` · `NOT REPRODUCED` · `DONE
 
 ## Technology adapters
 
-### VSCODE-F-1 — Choose the technology adapters the FML language server supports  ·  `IN PROGRESS`
+### VSCODE-F-1 — Choose the technology adapters the FML language server supports  ·  `DONE`
 
 **GitHub:** [openflexo-team/openflexo-vscode#1](https://github.com/openflexo-team/openflexo-vscode/issues/1)
 
@@ -79,9 +79,12 @@ reads in the encoding of the system), remote windows.
 **Checked by the user (2026-12-18)** in their own VS Code, with the five `3.0.0` `.vsix` installed: it works, and disabling an adapter
 extension restarts the server without it.
 
+**Resolution (2026-12-18).** The acceptance criteria are met (above), and the extensions are built and tested by the CI (`VSCODE-F-3`).
+Not verified, left apart: Windows (the encoding of the argument file) and remote windows (`extensionKind: ["workspace"]`).
+
 ## Server
 
-### VSCODE-F-2 — The FML language server is embedded in the extension; the extension finds a Java to run it  ·  `IN PROGRESS`
+### VSCODE-F-2 — The FML language server is embedded in the extension; the extension finds a Java to run it  ·  `DONE`
 
 **GitHub:** [openflexo-team/openflexo-vscode#2](https://github.com/openflexo-team/openflexo-vscode/issues/2)
 
@@ -124,9 +127,12 @@ wrong. The "Install Java" button is shown for a problem of Java only.
 **Checked by the user (2026-12-18)** in their own VS Code: the five `3.0.0` `.vsix` are self-contained (no local build, no setting, only a
 Java 17 on the machine) and the server analyses the units.
 
+**Resolution (2026-12-18).** The acceptance criteria are met, locally and by the user; the `.vsix` is built by the CI from Artifactory
+(`VSCODE-F-3`). An embedded `jlink` runtime per platform may be reconsidered at the 3.0 release (`VSCODE-F-4`).
+
 ## Build and delivery
 
-### VSCODE-F-3 — A Jenkins job builds and tests the extensions  ·  `IN PROGRESS`
+### VSCODE-F-3 — A Jenkins job builds and tests the extensions  ·  `DONE`
 
 **GitHub:** [openflexo-team/openflexo-vscode#3](https://github.com/openflexo-team/openflexo-vscode/issues/3)
 
@@ -161,8 +167,9 @@ under Xvnc. Given up: the tests on Windows and macOS, which only GitHub runners 
 overrides it); the job waits while one of its upstream jobs builds (one build per cascade, all bundles fresh) and has no push trigger.
 Also: the end-to-end test has 15 minutes at most (`timeout`, so that a VS Code that hangs does not block the job), the earlier versions of
 VS Code are removed from the cache of the workspace, and the logs of a failed run go to `build/e2e-logs/` of the workspace. A failing unit
-test makes the build fail (FAILURE), not UNSTABLE. The end-to-end test knows that `Ok.fml` was analysed from its warnings (`CORE-D-108`): if
-those warnings go away, its first wait must change.
+test makes the build fail (FAILURE), not UNSTABLE. The end-to-end test knew that `Ok.fml` was analysed from its warnings; since those
+warnings are gone (`CORE-D-108`, 2026-12-18), it types a mistake in the buffer of a correct unit, awaits its error, removes it and awaits the
+diagnostics of the restored text.
 
 **Acceptance criteria.** A build of `openflexo-vscode-3.0` produces the FML `.vsix` and the four adapter `.vsix` (JSON, CSV, DocX, OWL), and
 fails if the server does not publish the expected diagnostics.
@@ -174,6 +181,11 @@ the `jar` of the JDK, then `tar`, then `python3`. Build #2 (`PUBLISH=true`, `DRY
 pre-release, VS Code 1.151.0 downloaded and the end-to-end test passed under Xvnc (the same five checks as locally), and the folder to publish
 prepared (5 `.vsix`, 4 bundle zips, `SHA256SUMS`). The acceptance criteria are met; the trigger by the adapter jobs is still to be seen at
 the next cascade.
+
+**Resolution (2026-12-18).** The trigger by the adapters is seen: the four adapter jobs started by hand within a second (json #161, csv
+#160, docx #200, owl #196, ended between 17:31 and 17:33) gave one build, #5 at 17:36, whose causes list the four of them. It used the
+bundles deployed by those builds (created 17:31-17:32 on Artifactory, under the snapshot number of the previous build, see `BUILD-F-10`),
+packaged the five `.vsix` at `3.0.5` and passed the unit and end-to-end tests in 45 s; no second build followed.
 
 ### VSCODE-F-4 — The extensions are published: downloads.openflexo.org, then the Marketplace and Open VSX  ·  `IN PROGRESS`
 
@@ -208,6 +220,11 @@ the next cascade.
 `https://downloads.openflexo.org/FML-VSCode/3.0-SNAPSHOT/2026-12-18/`: the five `.vsix` at `3.0.3` (pre-release), the four adapter bundles
 (the very zips of Artifactory, same SHA-256) and `SHA256SUMS`. Left: the home page of the download server (`WEB-F-21` in website); the
 Marketplace and Open VSX at the 3.0 release.
+
+**Decided with the user (2026-12-18): no trademark in the icons.** The icon of FML DocX showed the logo of Word (the icon of `docx-ta-ui`),
+a trademark that the Marketplace may refuse in the icon of a third-party extension. It is now a neutral "DOCX" label, drawn like the CSV one
+in a blue of its own (`scripts/MakeIcons.java`). The JSON and OWL icons are those of the adapters, not logos of a company. The names of
+the formats in the descriptions ("Word documents") only say what the extension reads, and stay.
 
 **Acceptance criteria.** A snapshot is installable from downloads.openflexo.org; at the 3.0 release, the FML extension and the adapter
 extensions are found by name in the Marketplace and in Open VSX, and install the adapters with their extension.

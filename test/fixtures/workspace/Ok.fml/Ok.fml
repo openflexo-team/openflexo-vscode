@@ -1,6 +1,5 @@
 /**
- * A correct unit: no error. Its concept has no behaviour, which the validation reports as a warning (CORE-D-108): the end-to-end test
- * waits for that warning to know that the unit was analysed.
+ * A correct unit: no diagnostic at all (a concept without behaviour or deletion scheme is no longer reported, CORE-D-108).
  */
 @URI("http://openflexo.org/vscode/test/Ok.fml")
 @Version("0.1")
