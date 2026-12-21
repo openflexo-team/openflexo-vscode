@@ -228,3 +228,55 @@ the formats in the descriptions ("Word documents") only say what the extension r
 
 **Acceptance criteria.** A snapshot is installable from downloads.openflexo.org; at the 3.0 release, the FML extension and the adapter
 extensions are found by name in the Marketplace and in Open VSX, and install the adapters with their extension.
+
+## Views
+
+### VSCODE-F-5 — A view "FML" in the Explorer: the unit of the active editor, with the natures and the icons of OpenFlexo  ·  `IN PROGRESS`
+
+**GitHub:** [openflexo-team/openflexo-vscode#5](https://github.com/openflexo-team/openflexo-vscode/issues/5)
+
+**Problem (2026-12-21).** The outline of the language server (`documentSymbol`, `CORE-F-35` phase 3) only has the kinds of LSP (module,
+class, property, method...), drawn by VS Code with its own icons: a role, a primitive property, a model slot, a creation scheme and an
+action scheme all look alike, and the icons of OpenFlexo (`FMLIconLibrary` of flexo-ui) cannot be used there.
+
+**Decided with the user (2026-12-21).**
+1. A section "FML" of the Explorer, under the files (as the Outline view).
+2. It shows the unit of the active editor.
+3. Each object with its OpenFlexo nature and icon: the VirtualModel, concepts (abstract or not), enums and events, the properties by nature
+   (model slot, primitive role by type, concept instance role, technology role, expression or get-set property, abstract property) and the
+   behaviours by nature (creation, action, deletion, synchronization, cloning, navigation scheme, event listener); a click goes to the
+   declaration. The view does not follow the cursor (not asked).
+
+**Design.** A request of the server proper to OpenFlexo, `fml/outline` (`CORE-F-35`), gives the tree of the unit with the nature of each
+object; the icons are PNG files copied from flexo-ui into the extension by `scripts/MakeFMLIcons.java` (the markers composed as
+`IconFactory` does), committed as the icons of the extensions are; the extension shows the tree in a `TreeView`.
+
+**Acceptance criteria.** With an FML unit in the active editor, the section "FML" of the Explorer shows its VirtualModel, concepts,
+properties and behaviours with the icons of OpenFlexo; a click selects the name of the declaration; the view follows the active editor and
+the edits of the unit.
+
+**Progress (2026-12-21) — implemented, checked by the tests.**
+- Server: the request `fml/outline` (`FMLLanguageServer`, `FMLOutline.nodes`, `FMLOutlineNode`: name, nature, abstract, overrides, detail,
+  range, selection range, children; null when there is no outline to give now: not a unit, or a buffer that does not parse);
+  `documentSymbol` is built from the same tree. The detail of a behaviour is its typed parameters and return type (`(int factor) : int`);
+  an anonymous constructor or destructor is named `create` or `delete`. `TestFMLOutlineRequest` (fml-lsp): primitive roles, an enum and
+  its values, an event, an abstract concept and an abstract behaviour, a concept instance role, a get-only property (`GetProperty`), a
+  constructor, an overriding behaviour, an action scheme, a destructor.
+- Icons: `scripts/MakeFMLIcons.java` writes 62 files in `icons/fml/`, with the rules of `FMLIconLibrary.iconForObject`: an abstract concept;
+  a behaviour abstract, else overriding, else with the marker "empty"; an overriding property; an event listener with the marker "notify";
+  a synchronization scheme as the VirtualModel with the marker "sync"; expression and get properties with the marker "property". All are
+  drawn on one canvas (22 x 18), so that VS Code shows them at one scale.
+- Extension: `lib/outlineView.js` (a `TreeDataProvider`, refreshed when the active editor changes, when the server publishes the
+  diagnostics of the active document, when the server starts, stops or fails to start; the last outline of a document is kept while the
+  server has none to give; stable identifiers, so that what the user collapsed stays collapsed; a click opens the declaration with its name
+  selected), `lib/outline.js` (the icon of a node, with a fallback for a nature unknown to the extension; the identifiers), the view
+  `fmlOutline` in the Explorer, shown when the active editor is an FML unit; `activate` returns an API `{ outline(uri) }`. `npm test`: 14
+  tests (4 for the view); the end-to-end test checks the outline of `Ok.fml` with its natures, green in VS Code 1.151 with a local server.
+- Reviewed (`openflexo-reviewer`); fixed after it: a get-only property, the event listener and the synchronization scheme had other icons
+  than in OpenFlexo, the markers "empty" and "overrides" were missing, icons of several sizes, the view emptied at each parse error, the
+  collapsed nodes re-opened, no refresh when the server stops.
+- Not done: the icons of the technology adapters (a model slot, a role or a behaviour of a technology gets the generic icon: the icons of
+  the adapters are in their `-ui` modules).
+- Not checked yet: the view on screen (icons, click, collapse), by the user.
+- The end-to-end test of `openflexo-vscode-3.0` needs a server published with `fml/outline`: openflexo-core must be published (its Jenkins
+  job) before the next build of the extensions.

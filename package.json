@@ -95,6 +95,15 @@
           "description": "Traces the messages between VS Code and the FML language server in the output channel 'FML Language Server'."
         }
       }
+    },
+    "views": {
+      "explorer": [
+        {
+          "id": "fmlOutline",
+          "name": "FML",
+          "when": "fml.outlineAvailable"
+        }
+      ]
     }
   },
   "scripts": {

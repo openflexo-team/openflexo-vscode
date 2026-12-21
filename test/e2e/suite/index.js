@@ -72,6 +72,13 @@ exports.run = async function () {
   assert.deepStrictEqual(okDiagnostics.map((d) => d.message), [], 'Ok.fml has diagnostics');
   log('Ok.fml: no diagnostic');
 
+  // The view "FML" (VSCODE-F-5): the outline of the unit with the OpenFlexo natures, through the API of the extension
+  const api = vscode.extensions.getExtension('openflexo.fml-language').exports;
+  const outline = await api.outline(ok);
+  const describe = (nodes) => nodes.map((n) => `${n.nature} ${n.name}` + (n.children.length ? `[${describe(n.children)}]` : '')).join(', ');
+  assert.strictEqual(describe(outline), 'VirtualModel Ok[PrimitiveRole.String name, FlexoConcept Item[PrimitiveRole.Integer count]]');
+  log(`Ok.fml: outline ${describe(outline)}`);
+
   // A unit with one mistake: its error at its line (line 8, index 7)
   const broken = await open('Broken.fml', 'Broken.fml');
   const brokenErrors = errors(await waitForDiagnostics(broken, (d) => errors(d).length > 0, 'the error of Broken.fml'));

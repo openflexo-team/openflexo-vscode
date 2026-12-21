@@ -38,6 +38,9 @@ would be loaded too, with the same URIs).
 | `fml.server.path` | A server built locally (`bin/fml-lsp` of `gradle :openflexo-core:fml-lsp:installDist`) instead of the embedded one; the adapters reach it through `FML_LSP_CLASSPATH` |
 | `fml.trace.server` | Traces the protocol in the output channel (set the log level of the channel to *Trace*) |
 
+The section **FML** of the Explorer shows the unit of the active editor with the natures and the icons of OpenFlexo (VirtualModel, concepts,
+roles by nature, behaviours by kind); a click goes to the declaration.
+
 The command **FML: Restart the FML language server** restarts it. The output channel **FML Language Server** shows what the extension
 found (Java, server, adapters, duplicates between adapters) and what the server logs on its standard error.
 
@@ -85,6 +88,9 @@ To try it without touching your own VS Code, install the `.vsix` files in an iso
 The icons (`icon.png`, `adapters/<name>/icon.png`, 256 x 256) are built from the Openflexo logo of `website` and the icon of each
 technology in its `-ui` module (a label with its name for CSV, and for DocX, whose icon is a trademark), by
 `java scripts/MakeIcons.java <GIT-3.0>` (a JDK 17, standard library only); the images are committed.
+The icons of the view "FML" (`icons/fml/<nature>.png`, one per OpenFlexo nature of the request `fml/outline` of the server) are copied from
+`FMLIconLibrary` of flexo-ui (openflexo-ui) with the rules of its `iconForObject` (markers abstract, overrides, empty, notify, sync,
+property), on one canvas, by `java scripts/MakeFMLIcons.java <GIT-3.0>`.
 
 The colouring grammar `syntaxes/fml.tmLanguage.json` was generated from the keywords of `FMLKeywords` (flexo-foundation) and the tokens
 of `fml.sablecc`: regenerate it when they change.

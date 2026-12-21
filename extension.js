@@ -3,18 +3,21 @@
 //   the setting fml.server.path replaces it by a server built locally.
 // - The technology adapters are contributed by other extensions (contributes.fmlTechnologyAdapters, one extension per adapter) or given
 //   by the setting fml.technologyAdapters.paths; their jars are added to the classpath of the server (VSCODE-F-1).
+// - The view "FML" of the Explorer shows the unit of the active editor with the natures and the icons of OpenFlexo (VSCODE-F-5).
 'use strict';
 
 const vscode = require('vscode');
 const fs = require('fs');
 const path = require('path');
 const { LanguageClient, TransportKind } = require('vscode-languageclient/node');
+const { registerOutlineView } = require('./lib/outlineView');
 const classpath = require('./lib/classpath');
 const { findJava } = require('./lib/java');
 
 const SETTINGS_THAT_RESTART = ['fml.server.path', 'fml.java.home', 'fml.server.vmArgs', 'fml.technologyAdapters.paths'];
 
 let client;
+let outlineView;
 let output;
 let adaptersKey = '';
 // start, stop and restart run one after the other: two settings changes in a row, or an adapter installed while the server starts, would
@@ -163,9 +166,11 @@ async function start(context) {
   try {
     await starting.start();
     client = starting;
+    if (outlineView) outlineView.refresh();
   } catch (e) {
     log(`The server could not start: ${e.message || e}`);
     vscode.window.showErrorMessage(`The FML language server could not start: ${e.message || e}`);
+    if (outlineView) outlineView.refresh();
     try {
       await starting.dispose();
     } catch (ignored) {
@@ -178,6 +183,8 @@ async function stop() {
   if (client) {
     const stopping = client;
     client = undefined;
+    // The view "FML" empties: it shows nothing it cannot follow (refreshed again once a server runs)
+    if (outlineView) outlineView.refresh();
     // stop() sends shutdown, then exit; only a running client can be stopped
     if (stopping.isRunning()) {
       await stopping.stop();
@@ -199,6 +206,8 @@ function restart(context) {
 }
 
 exports.activate = async function (context) {
+  // The view "FML" of the Explorer (VSCODE-F-5)
+  outlineView = registerOutlineView(context, () => client);
   // A log channel: the language client writes the standard error of the server and the protocol trace with its levels (info, error...)
   output = vscode.window.createOutputChannel('FML Language Server', { log: true });
   context.subscriptions.push(
@@ -222,6 +231,8 @@ exports.activate = async function (context) {
       }))
   );
   await serialize(() => start(context));
+  // For the end-to-end test and other extensions: the outline of a unit as the view "FML" shows it
+  return { outline: (uri) => outlineView.outline(uri) };
 };
 
 exports.deactivate = () => serialize(stop);
