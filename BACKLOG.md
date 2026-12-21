@@ -231,7 +231,7 @@ extensions are found by name in the Marketplace and in Open VSX, and install the
 
 ## Views
 
-### VSCODE-F-5 — A view "FML" in the Explorer: the unit of the active editor, with the natures and the icons of OpenFlexo  ·  `IN PROGRESS`
+### VSCODE-F-5 — A view "FML" in the Explorer: the unit of the active editor, with the natures and the icons of OpenFlexo  ·  `DONE`
 
 **GitHub:** [openflexo-team/openflexo-vscode#5](https://github.com/openflexo-team/openflexo-vscode/issues/5)
 
@@ -277,6 +277,6 @@ the edits of the unit.
   collapsed nodes re-opened, no refresh when the server stops.
 - Not done: the icons of the technology adapters (a model slot, a role or a behaviour of a technology gets the generic icon: the icons of
   the adapters are in their `-ui` modules).
-- Not checked yet: the view on screen (icons, click, collapse), by the user.
+- Checked by the user (2026-12-21) in their own VS Code: the view works.
 - The end-to-end test of `openflexo-vscode-3.0` needs a server published with `fml/outline`: openflexo-core must be published (its Jenkins
   job) before the next build of the extensions.
