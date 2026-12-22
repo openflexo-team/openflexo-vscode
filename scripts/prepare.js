@@ -2,6 +2,7 @@
 // Fills, before packaging, what the extensions embed (VSCODE-F-2, VSCODE-F-1):
 //   server/fml-lsp/                 the distribution of the FML language server (fml-lsp.json, bin/, lib/), CORE-F-38
 //   adapters/<name>/bundle/         the bundle of each technology adapter (bundle.json, lib/), BUILD-F-10
+//   syntaxes/fml.tmLanguage.json, language-configuration.json   from editor/ of the distribution
 //   adapters/<name>/LICENSE         a copy of the licence of the repository
 //   build/lsp-bundles/              the bundle zips themselves, as published (scripts/ci.sh copies them to the download server)
 //
@@ -139,7 +140,20 @@ async function prepareServer(options, work) {
     replaceDir(path.join(unzipped, roots[0]), target);
   }
   const manifest = check(target, 'fml-lsp.json');
+  copyEditorFiles(target);
   console.log(`server/fml-lsp: fml-lsp ${manifest.version}, ${manifest.jars.length} jars checked`);
+}
+
+/**
+ * The colouring grammar and the editing rules of FML, the same for every editor: editor/ of the distribution of the server
+ */
+function copyEditorFiles(server) {
+  for (const [name, to] of [['fml.tmLanguage.json', 'syntaxes/fml.tmLanguage.json'], ['language-configuration.json', 'language-configuration.json']]) {
+    const file = path.join(server, 'editor', name);
+    if (!fs.existsSync(file)) throw new Error(`${file} is missing: this distribution of fml-lsp is too old`);
+    fs.mkdirSync(path.dirname(path.join(ROOT, to)), { recursive: true });
+    fs.copyFileSync(file, path.join(ROOT, to));
+  }
 }
 
 async function prepareAdapter(name, options, work) {

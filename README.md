@@ -92,7 +92,7 @@ The icons of the view "FML" (`icons/fml/<nature>.png`, one per OpenFlexo nature 
 `FMLIconLibrary` of flexo-ui (openflexo-ui) with the rules of its `iconForObject` (markers abstract, overrides, empty, notify, sync,
 property), on one canvas, by `java scripts/MakeFMLIcons.java <GIT-3.0>`.
 
-The colouring grammar `syntaxes/fml.tmLanguage.json` was generated from the keywords of `FMLKeywords` (flexo-foundation) and the tokens
-of `fml.sablecc`: regenerate it when they change.
+The colouring grammar `syntaxes/fml.tmLanguage.json` and `language-configuration.json` are not versioned here: `prepare.js` copies them
+from `editor/` of the distribution of the server (sources in `openflexo-core/fml-lsp/src/main/editor`).
 
 Records: `BACKLOG.md` (`VSCODE-F-1` adapters, `VSCODE-F-2` embedded server, `VSCODE-F-3` CI, `VSCODE-F-4` publication).

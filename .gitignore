@@ -78,3 +78,5 @@ node_modules/
 server/
 adapters/*/bundle/
 adapters/*/LICENSE
+syntaxes/
+language-configuration.json
