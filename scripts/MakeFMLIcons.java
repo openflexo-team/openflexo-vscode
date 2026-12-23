@@ -8,7 +8,7 @@
 // another one, or else gets the marker "empty" (<nature>.png, <nature>-abstract.png, <nature>-overrides.png); a property may override another
 // one (<nature>-overrides.png). All the icons are drawn on one canvas, the size of the largest (markers enlarge an icon), so that VS Code,
 // which scales an icon to its width, draws them at the same scale. The generated images are committed: run it again when an icon of
-// OpenFlexo changes.
+// OpenFlexo changes. The Eclipse plug-in (ECLIPSE-F-4) has the same images: they are written there too when openflexo-eclipse is in the directory.
 
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
@@ -40,6 +40,7 @@ public class MakeFMLIcons {
 		File icons = new File(args[0], "openflexo-ui/flexo-ui/src/main/resources");
 		File target = new File(args[0], "openflexo-vscode/icons/fml");
 		target.mkdirs();
+		File eclipse = new File(args[0], "openflexo-eclipse/plugins/org.openflexo.eclipse.fml/icons/fml");
 
 		// nature -> icon of FMLIconLibrary (as iconForObject chooses it), and its marker if any
 		Map<String, String[]> natures = new LinkedHashMap<>();
@@ -116,6 +117,9 @@ public class MakeFMLIcons {
 			g.drawImage(entry.getValue(), 0, 0, null);
 			g.dispose();
 			write(canvas, new File(target, entry.getKey() + ".png"));
+			if (eclipse.isDirectory()) {
+				write(canvas, new File(eclipse, entry.getKey() + ".png"));
+			}
 		}
 		System.out.println(images.size() + " icons of " + width + " x " + height);
 	}
