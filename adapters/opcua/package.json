@@ -1,0 +1,36 @@
+{
+  "name": "fml-opcua",
+  "displayName": "FML OPC UA (OpenFlexo)",
+  "description": "The OPC UA technology adapter for the OpenFlexo FML language server: FML units that use OPC UA servers (OPCServerModelSlot) are analysed",
+  "icon": "icon.png",
+  "version": "3.0.0",
+  "publisher": "openflexo",
+  "license": "(EUPL-1.1+ OR GPL-3.0-or-later)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/openflexo-team/openflexo-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/openflexo-team/openflexo-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.91.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "extensionDependencies": [
+    "openflexo.fml-language"
+  ],
+  "contributes": {
+    "fmlTechnologyAdapters": [
+      {
+        "id": "opc-ua-ta",
+        "bundle": "./bundle"
+      }
+    ]
+  }
+}

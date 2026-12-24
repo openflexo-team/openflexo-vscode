@@ -5,6 +5,7 @@ test-workspace/**
 test/**
 scripts/**
 adapters/**
+adapters.json
 BACKLOG.md
 .vscode-test/**
 build/**

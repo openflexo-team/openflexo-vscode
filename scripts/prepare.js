@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Fills, before packaging, what the extensions embed (VSCODE-F-2, VSCODE-F-1):
 //   server/fml-lsp/                 the distribution of the FML language server (fml-lsp.json, bin/, lib/), CORE-F-38
-//   adapters/<name>/bundle/         the bundle of each technology adapter (bundle.json, lib/), BUILD-F-10
+//   adapters/<name>/bundle/         the bundle of each technology adapter of adapters.json (bundle.json, lib/), BUILD-F-10
 //   syntaxes/fml.tmLanguage.json, language-configuration.json   from editor/ of the distribution
 //   adapters/<name>/LICENSE         a copy of the licence of the repository
 //   build/lsp-bundles/              the bundle zips themselves, as published (scripts/ci.sh copies them to the download server)
@@ -18,15 +18,9 @@ const path = require('path');
 const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 
-const ROOT = path.resolve(__dirname, '..');
+const { ROOT, readCatalogue } = require('./adapters');
+
 const REPOSITORY = 'https://maven.openflexo.org/artifactory';
-// adapter folder -> [repository of the adapter, module]
-const ADAPTERS = {
-  json: ['openflexo-json', 'json-ta'],
-  csv: ['openflexo-csv', 'csv-ta'],
-  docx: ['openflexo-docx', 'docx-ta'],
-  owl: ['openflexo-owl', 'owl-ta']
-};
 
 function parseArguments(argv) {
   const options = { version: '3.0-SNAPSHOT', fromLocal: null };
@@ -156,8 +150,7 @@ function copyEditorFiles(server) {
   }
 }
 
-async function prepareAdapter(name, options, work) {
-  const [repository, module] = ADAPTERS[name];
+async function prepareAdapter({ name, repository, module }, options, work) {
   const target = path.join(ROOT, 'adapters', name, 'bundle');
   const zip = path.join(work, `${module}-lsp-bundle.zip`);
   if (options.fromLocal) {
@@ -187,8 +180,8 @@ async function main() {
   fs.rmSync(path.join(ROOT, 'build', 'lsp-bundles'), { recursive: true, force: true });
   try {
     await prepareServer(options, work);
-    for (const name of Object.keys(ADAPTERS)) {
-      await prepareAdapter(name, options, work);
+    for (const adapter of readCatalogue().adapters) {
+      await prepareAdapter(adapter, options, work);
     }
   } finally {
     fs.rmSync(work, { recursive: true, force: true });

@@ -109,6 +109,7 @@
   "scripts": {
     "prepare-server": "node scripts/prepare.js",
     "test": "node --test test/*.test.js",
+    "test:adapters": "node test/adapters/run.js",
     "package": "vsce package",
     "package-adapters": "node scripts/package-adapters.js",
     "test:e2e": "node test/e2e/run.js"

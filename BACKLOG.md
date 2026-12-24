@@ -82,6 +82,34 @@ extension restarts the server without it.
 **Resolution (2026-12-18).** The acceptance criteria are met (above), and the extensions are built and tested by the CI (`VSCODE-F-3`).
 Not verified, left apart: Windows (the encoding of the argument file) and remote windows (`extensionKind: ["workspace"]`).
 
+### VSCODE-F-6 — An extension for every technology adapter, from one catalogue  ·  `DONE`
+
+**Problem (2026-12-24).** Only JSON, CSV, DocX and OWL had an extension (`VSCODE-F-1`) and an Eclipse feature (`ECLIPSE-F-2`), written by
+hand: about ten files per adapter in two repositories, and lists of adapters in the scripts, the tests and the download page.
+
+**Decided with the user (2026-12-24).**
+- 21 adapters: all of the workspace but the templates `xx` and `dsl`, and Capella, whose model slot is not declared (`CAPELLA-D-2`). The proofs
+  of concept (Kafka, MCP, ODT), the retired ones (OSLC, Rhapsody) and B (`formod`) are in.
+- One catalogue, `adapters.json`, and a generator, `scripts/make-adapters.js`, whose files are committed in both repositories.
+
+**Done (2026-12-24).** The generator writes the extensions here, the plug-ins and features of openflexo-eclipse, and the list of the download page
+of website. The files of the first four adapters came out identical. `--check` reports what is out of date, and an adapter of the workspace that
+is neither in the catalogue nor excluded with a reason. The names follow the formats (FML XLSX, FML PPTX), as DocX does, and the
+new icons are labels, no logo (`VSCODE-F-4`). How to add an adapter: README, "Adding a technology adapter".
+
+`npm run test:adapters`, also run by `scripts/ci.sh`, starts the embedded server with all the adapters and analyses one unit for each.
+
+**Verified (2026-12-24, server and bundles of Artifactory).** The 21 adapters resolve together (298 jars, 82 MB of heap used after GC, for
+512 MB); the test fails when Capella is added; the 22 `.vsix` (215 MB) pass the end-to-end test. The libraries that adapters bring in different
+versions (`BUILD-F-11`) do not prevent the analysis of a unit; what else they break is not tested, in particular OSLC with the Jena of OWL (5.6.0
+instead of 2.7.1).
+
+**Jenkins (2026-12-24).** `openflexo-vscode-3.0` and `openflexo-eclipse-3.0` are started by the jobs of the 20 adapters other than B; not yet
+observed in a cascade.
+
+**Left.** The bundle of B is
+only as recent as the last build of `formod-3.0`, started by hand.
+
 ## Server
 
 ### VSCODE-F-2 — The FML language server is embedded in the extension; the extension finds a Java to run it  ·  `DONE`

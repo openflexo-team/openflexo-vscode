@@ -1,13 +1,13 @@
 // Builds the icons of the extensions (256 x 256 PNG): the Openflexo logo for the FML extension, and the Openflexo logo with the icon
 // of the technology in a badge for each adapter extension. Standard library only (ImageIO, Graphics2D), run with a JDK 17 or later:
 //
-//   java scripts/MakeIcons.java <GIT-3.0 directory>
+//   java scripts/MakeIcons.java <GIT-3.0 directory>                            icon.png, at the root of this repository
+//   java scripts/MakeIcons.java <GIT-3.0 directory> <name>=<icon>...           adapters/<name>/icon.png
 //
-// It reads the images from the sibling repositories (website for the Openflexo logo, the -ui module of each adapter for its icon; CSV,
-// whose only icon is 32 x 32, and DocX, whose icon is the logo of a commercial product (a trademark, not to be shown in the
-// Marketplace), get a badge with their name drawn instead) and
-// writes icon.png at the root of this repository and in adapters/<name>/. The generated images are committed: run it again when a
-// source image changes.
+// Run by scripts/make-adapters.js for the adapters that have no icon yet, with the "icon" of adapters.json: the path of an image in the
+// workspace, or text:<label>:<RRGGBB> for a badge with a name drawn on a colour. The text is the rule: the icon of a technology is often
+// the logo of a product (a trademark, not to be shown in the Marketplace) or too small. The generated images are committed; to build one
+// again, delete it and run make-adapters.js.
 
 import java.awt.AlphaComposite;
 import java.awt.BasicStroke;
@@ -18,8 +18,6 @@ import java.awt.geom.Ellipse2D;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import javax.imageio.ImageIO;
 
 public class MakeIcons {
@@ -31,27 +29,21 @@ public class MakeIcons {
 	static final int BADGE_ICON = 92;
 
 	public static void main(String[] args) throws IOException {
-		if (args.length != 1) {
-			System.err.println("Usage: java scripts/MakeIcons.java <GIT-3.0 directory>");
+		if (args.length < 1) {
+			System.err.println("Usage: java scripts/MakeIcons.java <GIT-3.0 directory> [<name>=<icon>...]");
 			System.exit(2);
 		}
 		File workspace = new File(args[0]);
 		File repository = new File(workspace, "openflexo-vscode");
 		BufferedImage logo = read(new File(workspace, "website/static/img/logo.png"));
 
-		write(base(logo), new File(repository, "icon.png"));
-
-		// adapter extension -> icon of its technology, the largest one available
-		Map<String, String> technologies = new LinkedHashMap<>();
-		technologies.put("json", "openflexo-json/json-ta-ui/src/main/resources/Icons/json-ta-128x128.png");
-		// The only CSV icon is 32 x 32, blurred once enlarged: its name, drawn
-		technologies.put("csv", "text:CSV:1E7E45");
-		// The icon of docx-ta-ui is the logo of Word, a trademark: a neutral label, in a blue of its own
-		technologies.put("docx", "text:DOCX:35618C");
-		technologies.put("owl", "website/static/img/components/ta/owl_ta/OWL128x128.png");
-		for (Map.Entry<String, String> technology : technologies.entrySet()) {
+		if (args.length == 1) {
+			write(base(logo), new File(repository, "icon.png"));
+		}
+		for (int i = 1; i < args.length; i++) {
+			String name = args[i].substring(0, args[i].indexOf('='));
+			String source = args[i].substring(name.length() + 1);
 			BufferedImage icon = base(logo);
-			String source = technology.getValue();
 			if (source.startsWith("text:")) {
 				// text:<label>:<RRGGBB colour of the rectangle>
 				String[] parts = source.split(":");
@@ -60,7 +52,7 @@ public class MakeIcons {
 			else {
 				badge(icon, read(new File(workspace, source)));
 			}
-			write(icon, new File(repository, "adapters/" + technology.getKey() + "/icon.png"));
+			write(icon, new File(repository, "adapters/" + name + "/icon.png"));
 		}
 	}
 

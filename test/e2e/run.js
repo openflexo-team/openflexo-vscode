@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runs the end-to-end test (VSCODE-F-3): installs the five .vsix of the repository root in a VS Code of test (its own profile and
+// Runs the end-to-end test (VSCODE-F-3): installs all the .vsix of the repository root in a VS Code of test (its own profile and
 // extensions folder), opens a copy of test/fixtures/workspace and runs test/e2e/suite inside it.
 //   node test/e2e/run.js                                   downloads a VS Code of test into .vscode-test/ (cached)
 //   VSCODE_EXECUTABLE=<path of a VS Code executable> node test/e2e/run.js    uses that one instead (no download)
@@ -12,8 +12,9 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 const { runTests, downloadAndUnzipVSCode, resolveCliArgsFromVSCodeExecutablePath } = require('@vscode/test-electron');
 
-const ROOT = path.resolve(__dirname, '..', '..');
-const EXTENSIONS = ['fml-language', 'fml-json', 'fml-csv', 'fml-docx', 'fml-owl'];
+const { ROOT, readCatalogue } = require('../../scripts/adapters');
+
+const EXTENSIONS = ['fml-language', ...readCatalogue().adapters.map((a) => `fml-${a.name}`)];
 // The version of the VS Code of test (decided with the user, see VSCODE-F-3); VSCODE_VERSION overrides it
 // Pinned: a new VS Code release must not break the build on its own; raise it on purpose (VSCODE_VERSION=stable to try the latest)
 const VSCODE_VERSION = process.env.VSCODE_VERSION || '1.151.0';
@@ -76,7 +77,7 @@ async function main() {
       vscodeExecutablePath: executable,
       extensionDevelopmentPath: path.join(__dirname, 'host'),
       extensionTestsPath: path.join(__dirname, 'suite', 'index.js'),
-      extensionTestsEnv: { FML_TEST_WORKSPACE: workspace },
+      extensionTestsEnv: { FML_TEST_WORKSPACE: workspace, FML_TEST_EXTENSIONS: EXTENSIONS.join(',') },
       launchArgs: [workspace, '--user-data-dir', userData, '--extensions-dir', extensionsDir, '--disable-workspace-trust',
         '--skip-welcome', '--skip-release-notes', '--disable-gpu']
     });

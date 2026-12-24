@@ -4,7 +4,7 @@
 #
 #   OPENFLEXO_VERSION  OpenFlexo version of the server and of the adapter bundles embedded, default 3.0-SNAPSHOT (Artifactory)
 #   BUILD_NUMBER       set by Jenkins: the extensions get the version 3.0.<BUILD_NUMBER>; unset, package.json is kept as it is
-#   PUBLISH=true       copies the five .vsix, the four adapter bundles and a SHA256SUMS to the download server
+#   PUBLISH=true       copies the .vsix, the adapter bundles and a SHA256SUMS to the download server
 #   FORCE=true         accepts that the folder of the day already exists on the download server (it is overwritten)
 #   DRY_RUN=true       with PUBLISH=true: prepares the folder to publish (build/publish/) and sends nothing
 #   DOWNLOAD_TARGET    user@host of the download server, default jenkins@openflexo.org (the host of downloads.openflexo.org)
@@ -33,10 +33,14 @@ node --test --test-reporter=spec --test-reporter-destination=stdout \
 step "Server and adapter bundles from Artifactory ($OPENFLEXO_VERSION)"
 node scripts/prepare.js --version "$OPENFLEXO_VERSION"
 
+step "All the adapters together on the server"
+# A Java or a server that hangs must not block the job; the test itself gives up after 2 minutes
+node test/adapters/run.js
+
 if [ -n "${BUILD_NUMBER:-}" ]; then
   export VERSION="3.0.${BUILD_NUMBER}"
   step "Version $VERSION"
-  # Set in the five package.json for the build only, put back when the script ends (the repository keeps 3.0.0)
+  # Set in the package.json of every extension for the build only, put back when the script ends (the repository keeps 3.0.0)
   manifests=(package.json adapters/*/package.json)
   mkdir -p build/version-backup
   for file in "${manifests[@]}"; do mkdir -p "build/version-backup/$(dirname "$file")"; cp "$file" "build/version-backup/$file"; done

@@ -1,0 +1,31 @@
+{
+  "comment": "The technology adapters that have a VS Code extension (here, adapters/<name>) and an Eclipse feature (openflexo-eclipse). Edit this file, then run: node scripts/make-adapters.js <GIT-3.0 directory>. module and repository default to <name>-ta and openflexo-<name>. See README.md, 'Adding a technology adapter'.",
+  "adapters": [
+    { "name": "json", "label": "JSON", "uses": "JSON documents", "modelSlot": "org.openflexo.ta.json.JSONModelSlot", "type": "org.openflexo.ta.json.model.JSONDocument", "icon": "openflexo-json/json-ta-ui/src/main/resources/Icons/json-ta-128x128.png" },
+    { "name": "csv", "label": "CSV", "uses": "CSV files", "modelSlot": "org.openflexo.ta.csv.CSVModelSlot", "type": "org.openflexo.ta.csv.model.CSVDocument", "icon": "text:CSV:1E7E45" },
+    { "name": "docx", "label": "DocX", "uses": "Word documents", "modelSlot": "org.openflexo.technologyadapter.docx.DocXModelSlot", "type": "org.openflexo.technologyadapter.docx.model.DocXDocument", "icon": "text:DOCX:35618C" },
+    { "name": "owl", "label": "OWL", "uses": "OWL ontologies", "modelSlot": "org.openflexo.technologyadapter.owl.OWLModelSlot", "type": "org.openflexo.technologyadapter.owl.model.OWLOntology", "icon": "website/static/img/components/ta/owl_ta/OWL128x128.png" },
+    { "name": "b", "repository": "formod", "label": "B", "uses": "B machines", "modelSlot": "org.openflexo.ta.b.BModelSlot", "type": "org.openflexo.ta.b.model.BComponent", "icon": "text:B:7A3B69" },
+    { "name": "diagram", "label": "Diagram", "uses": "OpenFlexo diagrams", "modelSlot": "org.openflexo.technologyadapter.diagram.FreeDiagramModelSlot", "type": "org.openflexo.technologyadapter.diagram.model.Diagram", "icon": "text:DIAG:2B7A9B" },
+    { "name": "emf", "label": "EMF", "uses": "EMF models", "modelSlot": "org.openflexo.technologyadapter.emf.EMFModelSlot", "type": "org.openflexo.technologyadapter.emf.model.EMFModel", "icon": "text:EMF:5B4B9A" },
+    { "name": "java", "label": "Java", "uses": "Java sources", "modelSlot": "org.openflexo.technologyadapter.java.JavaPackageModelSlot", "type": "org.openflexo.technologyadapter.java.model.JavaPackage", "icon": "text:JAVA:8A5A2B" },
+    { "name": "jdbc", "label": "JDBC", "uses": "relational databases", "modelSlot": "org.openflexo.technologyadapter.jdbc.JDBCModelSlot", "type": "org.openflexo.technologyadapter.jdbc.model.JDBCConnection", "icon": "text:JDBC:4A6B2A" },
+    { "name": "kafka", "label": "Kafka", "uses": "Kafka servers", "modelSlot": "org.openflexo.technologyadapter.kafka.KafkaModelSlot", "type": "org.openflexo.technologyadapter.kafka.model.KafkaServer", "icon": "text:KAFKA:4D4D4D" },
+    { "name": "markdown", "label": "Markdown", "uses": "Markdown documents", "modelSlot": "org.openflexo.technologyadapter.markdown.MarkdownModelSlot", "type": "org.openflexo.technologyadapter.markdown.model.MarkdownDocument", "icon": "text:MD:2F4858" },
+    { "name": "mcp", "label": "MCP", "uses": "MCP servers", "modelSlot": "org.openflexo.ta.mcp.MCPModelSlot", "type": "org.openflexo.ta.mcp.model.MCPServer", "icon": "text:MCP:8C4A5B" },
+    { "name": "odt", "label": "ODT", "uses": "OpenDocument texts", "modelSlot": "org.openflexo.technologyadapter.odt.ODTModelSlot", "type": "org.openflexo.technologyadapter.odt.model.ODTDocument", "icon": "text:ODT:1F7A8C" },
+    { "name": "opcua", "module": "opc-ua-ta", "repository": "openflexo-opc-ua", "label": "OPC UA", "uses": "OPC UA servers", "modelSlot": "org.openflexo.ta.opcua.OPCServerModelSlot", "type": "org.openflexo.ta.opcua.model.OPCServer", "icon": "text:OPC UA:3D5A80" },
+    { "name": "oslc", "label": "OSLC", "uses": "OSLC services", "modelSlot": "org.openflexo.technologyadapter.oslc.OSLCCoreModelSlot", "type": "org.openflexo.technologyadapter.oslc.model.core.OSLCServiceProviderCatalog", "icon": "text:OSLC:6B705C" },
+    { "name": "pdf", "label": "PDF", "uses": "PDF documents", "modelSlot": "org.openflexo.technologyadapter.pdf.PDFModelSlot", "type": "org.openflexo.technologyadapter.pdf.model.PDFDocument", "icon": "text:PDF:9B3D3D" },
+    { "name": "pptx", "label": "PPTX", "uses": "PowerPoint presentations", "modelSlot": "org.openflexo.technologyadapter.powerpoint.BasicPowerpointModelSlot", "type": "org.openflexo.technologyadapter.powerpoint.model.PowerpointSlideshow", "icon": "text:PPTX:A0522D" },
+    { "name": "rest", "label": "REST", "uses": "REST services", "modelSlot": "org.openflexo.technologyadapter.rest.RestModelSlot", "type": "org.openflexo.technologyadapter.rest.model.RestAccessPoint", "icon": "text:REST:2A6F6B" },
+    { "name": "rhapsody", "label": "Rhapsody", "uses": "Rhapsody projects", "modelSlot": "org.openflexo.ta.rhapsody.RPYModelSlot", "type": "org.openflexo.ta.rhapsody.model.RPYProject", "icon": "text:RPY:5C5470" },
+    { "name": "xlsx", "label": "XLSX", "uses": "Excel workbooks", "modelSlot": "org.openflexo.technologyadapter.excel.BasicExcelModelSlot", "type": "org.openflexo.technologyadapter.excel.model.ExcelWorkbook", "icon": "text:XLSX:3B7A57" },
+    { "name": "xml", "label": "XML", "uses": "XML documents", "modelSlot": "org.openflexo.technologyadapter.xml.FreeXMLModelSlot", "type": "org.openflexo.technologyadapter.xml.model.free.FreeXMLDocument", "icon": "text:XML:B0632A" }
+  ],
+  "excluded": {
+    "xx-ta": "template copied by new adapters",
+    "dsl-ta": "template of the adapters with a parser",
+    "capella-ta": "unspecialized scaffold: its model slot is not declared, and a unit that uses it stops the server from opening its folder (CAPELLA-F-2, CORE-D-125)"
+  }
+}

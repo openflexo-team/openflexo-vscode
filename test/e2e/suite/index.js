@@ -1,4 +1,4 @@
-// The end-to-end test, run inside a VS Code of test where the five .vsix are installed (VSCODE-F-3). It reads the diagnostics that the
+// The end-to-end test, run inside a VS Code of test where all the .vsix are installed (VSCODE-F-3). It reads the diagnostics that the
 // embedded FML language server publishes, through the API of VS Code.
 'use strict';
 
@@ -62,7 +62,7 @@ function log(message) {
 }
 
 exports.run = async function () {
-  for (const id of ['openflexo.fml-language', 'openflexo.fml-json', 'openflexo.fml-csv', 'openflexo.fml-docx', 'openflexo.fml-owl']) {
+  for (const id of process.env.FML_TEST_EXTENSIONS.split(',').map((name) => `openflexo.${name}`)) {
     assert.ok(vscode.extensions.getExtension(id), `${id} is not installed`);
   }
 
