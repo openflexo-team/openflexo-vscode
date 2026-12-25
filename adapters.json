@@ -26,6 +26,6 @@
   "excluded": {
     "xx-ta": "template copied by new adapters",
     "dsl-ta": "template of the adapters with a parser",
-    "capella-ta": "unspecialized scaffold: its model slot is not declared, and a unit that uses it stops the server from opening its folder (CAPELLA-F-2, CORE-D-125)"
+    "capella-ta": "unspecialized scaffold: its model slot is not declared, FML cannot use it (CAPELLA-D-2, CAPELLA-F-2)"
   }
 }

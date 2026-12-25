@@ -84,6 +84,8 @@ Not verified, left apart: Windows (the encoding of the argument file) and remote
 
 ### VSCODE-F-6 — An extension for every technology adapter, from one catalogue  ·  `DONE`
 
+**GitHub:** [openflexo-team/openflexo-vscode#6](https://github.com/openflexo-team/openflexo-vscode/issues/6)
+
 **Problem (2026-12-24).** Only JSON, CSV, DocX and OWL had an extension (`VSCODE-F-1`) and an Eclipse feature (`ECLIPSE-F-2`), written by
 hand: about ten files per adapter in two repositories, and lists of adapters in the scripts, the tests and the download page.
 
@@ -107,8 +109,7 @@ instead of 2.7.1).
 **Jenkins (2026-12-24).** `openflexo-vscode-3.0` and `openflexo-eclipse-3.0` are started by the jobs of the 20 adapters other than B; not yet
 observed in a cascade.
 
-**Left.** The bundle of B is
-only as recent as the last build of `formod-3.0`, started by hand.
+**Left.** The bundle of B is only as recent as the last build of `formod-3.0`, started by hand.
 
 ## Server
 

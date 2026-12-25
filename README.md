@@ -89,7 +89,7 @@ Artifactory with its jar. To give it an extension here and a feature in Eclipse:
 2. `node scripts/make-adapters.js <GIT-3.0>` writes the files of this repository, of `openflexo-eclipse` and of the download page
    (`website`; then run its `scripts/stamp_downloads_page.py`), to be committed.
 3. `node scripts/prepare.js --from-local <GIT-3.0>`, then `npm run test:adapters`: the server starts with all the adapters together, and the unit
-   of each one is analysed. An adapter that fails here must not be published: it can stop the server for all the others.
+   of each one is analysed. An adapter that fails here must not be published: its users would get no diagnostic, or false ones.
 4. Add the Jenkins job of the adapter to the upstream jobs of `openflexo-vscode-3.0` and `openflexo-eclipse-3.0`.
 
 `node scripts/make-adapters.js <GIT-3.0> --check` changes nothing and fails when a file is not up to date, or when an adapter of the workspace
